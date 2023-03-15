@@ -1,225 +1,13 @@
-// package main
-
-// import (
-// 	auth "DiscordJoiner/Core/Auth"
-// 	client "DiscordJoiner/Core/Client"
-// 	generator "DiscordJoiner/Core/Gen"
-// 	utils "DiscordJoiner/Core/Utils"
-// 	"math/rand"
-// 	"strconv"
-// 	"strings"
-// 	"sync"
-
-// 	captcha "github.com/Aran404/GoCaptchaClients"
-// )
-
-// var (
-// 	Config  generator.Config
-// 	Proxies *utils.Iterator
-// 	Wg      sync.WaitGroup
-// 	Invite  string
-// 	name    = "Member Booster"
-// 	ownerid = "LCDmGSlZxE"
-// 	version = "1.0"
-// )
-
-// var letters = []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
-
-// func randSeq(n int) string {
-// 	b := make([]rune, n)
-// 	for i := range b {
-// 		b[i] = letters[rand.Intn(len(letters))]
-// 	}
-// 	return string(b)
-// }
-
-// func init() {
-// 	utils.Clear()
-
-// 	Config = utils.LoadConfig("./config.json")
-
-// 	auth.Api(name, ownerid, version)
-// 	auth.Init()
-// 	auth.License(Config.License)
-
-// 	if !Config.Proxyless {
-// 		Proxies = utils.NewFromFile("Data/proxies.txt")
-// 	}
-
-// 	Config.Fingerprinting.ChromeVersion = strings.Split(Config.Fingerprinting.ChromeVersion, ".")[0]
-// }
-
-// func createThread(proxy, invite string) {
-// 	var (
-// 		OS       string
-// 		SechChUa string
-// 	)
-// 	_, details, tlsClient, err := client.NewTlsClient(proxy, true, 60)
-
-// 	if err != nil {
-// 		utils.LogError("%v", err)
-// 		return
-// 	}
-
-// 	userAgent := details["UserAgent"].(string)
-
-// 	if strings.Contains(userAgent, "Chrome/") {
-// 		SechChUa = strings.Split(strings.Split(userAgent, "Chrome/")[1], ".")[0]
-// 	}
-
-// 	if client.NotBlacklistedOS(userAgent) {
-// 		if strings.Contains(userAgent, "Macintosh") {
-// 			OS = "macOS"
-// 		} else if strings.Contains(userAgent, "Windows") {
-// 			OS = "Windows"
-// 		}
-// 	}
-
-// 	in := generator.Instance{
-// 		UserAgent: userAgent,
-// 		SechChUa:  SechChUa,
-// 		OS:        OS,
-// 		Client:    tlsClient,
-// 	}
-
-// 	err = in.GetSession()
-
-// 	if err != nil {
-// 		utils.LogError("%v", err)
-// 		return
-// 	}
-
-// 	err = in.GetSession()
-
-// 	if err != nil {
-// 		utils.LogError("%v", err)
-// 		return
-// 	}
-
-// 	err = in.GetFingerprint()
-
-// 	if err != nil {
-// 		utils.LogError("%v", err)
-// 		return
-// 	}
-
-// 	err = in.GetCloudflareCookie()
-
-// 	if err != nil {
-// 		utils.LogError("%v", err)
-// 		return
-// 	}
-
-// 	username, password, email := randSeq(10), randSeq(10), randSeq(10)+"@gmail.com"
-
-// 	_, err = in.TryRegister(username, email, password, `"`+invite+`"`, "2000-01-01")
-
-// 	if err != nil {
-// 		utils.LogError("%v", err)
-// 		return
-// 	}
-
-// 	client, err := captcha.NewClient(Config.APIKey, "capmonster")
-
-// 	if err != nil {
-// 		utils.LogError("%v", err)
-// 		return
-// 	}
-
-// 	// parsedProxy := strings.Split(proxy, ":")
-
-// 	// port, _ := strconv.Atoi(parsedProxy[1])
-
-// 	err = client.CreateTask(captcha.HCaptchaTask{
-// 		Type:      "HCaptchaTaskProxyless",
-// 		UserAgent: in.UserAgent,
-// 		Url:       "https://discord.com/register",
-// 		SiteKey:   "4c672d35-0701-42b2-88c3-78380b0db560",
-// 		ProxyType: "https",
-// 		// ProxyAddress:  parsedProxy[0],
-// 		// ProxyPort:     port,
-// 		// ProxyLogin:    parsedProxy[2],
-// 		// ProxyPassword: parsedProxy[3],
-// 	})
-
-// 	if err != nil {
-// 		utils.LogError("%v", err)
-// 		return
-// 	}
-
-// 	solution := client.GetTaskResult(60)
-
-// 	if solution.ErrorId != "" {
-// 		utils.LogError("%v", solution.ErrorId)
-// 		return
-// 	}
-
-// 	if solution.Error != nil {
-// 		utils.LogError("%v", solution.Error)
-// 		return
-// 	}
-
-// 	utils.LogSuccess("Solved Captcha in %v seconds.", solution.SolveTime.Seconds())
-
-// 	register, err := in.Register(username, email, password, `"`+invite+`"`, "2000-01-01", solution.HcaptchaToken)
-
-// 	if err != nil {
-// 		utils.LogError("%v", err)
-// 		return
-// 	} else {
-// 		utils.LogSuccess(register + "|" + password)
-// 		utils.AppendLine("Data/tokens.txt", register)
-// 		in.Token = register
-// 	}
-// }
-
-// func main() {
-// 	toCreate := utils.LogInput("How many tokens to create?")
-// 	Invite = utils.LogInput("Which server do you want the tokens to join?")
-
-// 	if strings.Contains(Invite, ".gg/") {
-// 		Invite = strings.Split(Invite, ".gg/")[1]
-// 	} else if strings.Contains(Invite, "invite/") {
-// 		Invite = strings.Split(Invite, "invite/")[1]
-// 	}
-
-// 	Amount, _ := strconv.Atoi(toCreate)
-
-// 	guard := make(chan struct{}, Config.Threads)
-
-// 	for i := 0; i < Amount; i++ {
-// 		var Proxy string
-
-// 		_ = Proxy
-
-// 		if !Config.Proxyless {
-// 			Proxy = Proxies.Next()
-// 		}
-
-// 		Wg.Add(1)
-
-// 		guard <- struct{}{}
-// 		go func() {
-// 			createThread(Proxy, Invite)
-// 			Wg.Done()
-// 			<-guard
-// 		}()
-// 	}
-
-// 	Wg.Wait()
-// }
-
 package main
 
 import (
-	client "DiscordJoiner/Core/Client"
-	generator "DiscordJoiner/Core/Gen"
-	utils "DiscordJoiner/Core/Utils"
-	"fmt"
-	"log"
+	adder "SpotifyAdder/Core/Adder"
+	client "SpotifyAdder/Core/Client"
+	utils "SpotifyAdder/Core/Utils"
 	"strings"
 
-	captcha "github.com/2captcha/2captcha-go"
+	capsolver "github.com/capsolver/capsolver-go"
+	"github.com/google/uuid"
 )
 
 func main() {
@@ -227,7 +15,7 @@ func main() {
 		OS       string
 		SechChUa string
 	)
-	_, details, tlsClient, err := client.NewTlsClient("", true, 60)
+	_, details, tlsClient, err := client.NewTlsClient("BwDb63pG8-cc-tr-sid-99427963:7br85GkUF@gw.proxy.rainproxy.io:5959", true, 60)
 
 	if err != nil {
 		utils.LogError("%v", err)
@@ -248,41 +36,145 @@ func main() {
 		}
 	}
 
-	in := generator.Instance{
-		UserAgent: userAgent,
-		SechChUa:  SechChUa,
-		OS:        OS,
-		Client:    tlsClient,
-		Email:     "pigax49629@rolenot.com",
-		Password:  "Aranontop11@@",
-		Username:  "aranontop1",
+	in := adder.Instance{
+		UserAgent:    userAgent,
+		SechChUa:     SechChUa,
+		OS:           OS,
+		Client:       tlsClient,
+		Email:        "Dno2fed@gmail.com",
+		Password:     "JahSki5$",
+		SessionToken: uuid.NewString(),
+		Address:      "Emek, Namık Kemal Cd. No:54, 34785 Sancaktepe/İstanbul, Türkiye",
+		InviteToken:  "7Z1cacZX3ZZ41y9",
 	}
 
-	err = in.CreateSession()
+	var Status bool = false
+
+	for i := 0; i < 5; i++ {
+		err = in.CreateSession()
+
+		if err != nil {
+			utils.LogError("%v", err)
+			return
+		}
+
+		capSolver := capsolver.CapSolver{ApiKey: "CAI-A1AE6066CD4B7A119D885C05F7227B05"}
+
+		s, err := capSolver.Solve(
+			map[string]any{
+				"type":          "ReCaptchaV3EnterpriseTask",
+				"websiteURL":    "https://accounts.spotify.com/en/login",
+				"websiteKey":    "6LfCVLAUAAAAALFwwRnnCJ12DalriUGbj8FW_J39",
+				"pageAction":    "accounts/login",
+				"minScore":      0.9,
+				"userAgent":     in.UserAgent,
+				"proxyType":     "https",
+				"proxyAddress":  "gw.proxy.rainproxy.io",
+				"proxyPort":     5959,
+				"proxyLogin":    "BwDb63pG8-cc-tr-sid-99427963",
+				"proxyPassword": "7br85GkUF",
+			})
+
+		if err != nil {
+			utils.LogError("%v", err)
+			continue
+		}
+
+		err = in.Login(s.Solution.GRecaptchaResponse)
+
+		if err != nil {
+			utils.LogError("%v", err)
+
+			if err == adder.UnknownError {
+				continue
+			} else if err == adder.RateLimited {
+				// Do something
+			}
+
+		} else {
+			Status = true
+			break
+		}
+	}
+
+	if Status {
+		utils.LogInfo("%v", "Successfully Logged In")
+	} else {
+		// Do something
+	}
+
+	info, err := in.GetUserInfo()
 
 	if err != nil {
 		utils.LogError("%v", err)
 		return
 	}
-	client := captcha.NewClient("a5e50491f14cbd1039dd69f812276de3")
-	cap := captcha.ReCaptcha{
-		SiteKey:   "6LfCVLAUAAAAALFwwRnnCJ12DalriUGbj8FW_J39",
-		Url:       "https://accounts.spotify.com/en/login",
-		Version:   "v3",
-		Action:    "accounts/login",
-		Score:     0.8,
-		userAgent: in.UserAgent,
-	}
-	code, err := client.Solve(cap.ToRequest())
-	if err != nil {
-		log.Fatal(err)
+
+	in.Birthdate = info["profile"]["birthdate"].(string)
+	in.Gender = info["profile"]["gender"].(string)
+
+	if info["profile"]["country"].(string) != "TR" {
+		if !utils.CheckTurkeyCountry(info["options"]["available_countries"].([]interface{})) {
+			utils.LogError("Proxy is not located in turkey >> %v", "CHANGE LATER")
+			return
+		}
+
+		err = in.ChangeUserRegion()
+
+		if err != nil {
+			utils.LogError("%v", err)
+			return
+		}
 	}
 
-	fmt.Println(code)
-	err = in.Login(code)
+	err = in.GetAddressId()
 
 	if err != nil {
 		utils.LogError("%v", err)
 		return
 	}
+
+	err = in.VerifyAddress()
+
+	if err != nil {
+		utils.LogError("%v", err)
+		return
+	}
+
+	capSolver := capsolver.CapSolver{ApiKey: "CAI-A1AE6066CD4B7A119D885C05F7227B05"}
+
+	s, err := capSolver.Solve(
+		map[string]any{
+			"type":          "ReCaptchaV3EnterpriseTask",
+			"websiteURL":    "https://accounts.spotify.com/en/login",
+			"websiteKey":    "6LfCVLAUAAAAALFwwRnnCJ12DalriUGbj8FW_J39",
+			"pageAction":    "family/join_save_address",
+			"minScore":      0.9,
+			"userAgent":     in.UserAgent,
+			"proxyType":     "https",
+			"proxyAddress":  "gw.proxy.rainproxy.io",
+			"proxyPort":     5959,
+			"proxyLogin":    "BwDb63pG8-cc-tr-sid-99427963",
+			"proxyPassword": "7br85GkUF",
+		})
+
+	if err != nil {
+		utils.LogError("%v", err)
+		return
+	}
+
+	err = in.SubmitFamilyCaptcha(s.Solution.GRecaptchaResponse)
+
+	if err != nil {
+		utils.LogError("%v", err)
+		return
+	}
+
+	err = in.AddUserToPlan()
+
+	if err != nil {
+		utils.LogError("%v", err)
+		return
+	}
+
 }

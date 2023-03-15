@@ -1,7 +1,7 @@
 package utils
 
 import (
-	joiner "DiscordJoiner/Core/Gen"
+	joiner "SpotifyAdder/Core/Adder"
 	"bufio"
 	"encoding/json"
 	"os"
@@ -85,4 +85,14 @@ func DeleteLine(filepath, s string) {
 			file.WriteString(line + "\n")
 		}
 	}
+}
+
+func CheckTurkeyCountry(n []interface{}) bool {
+	for _, v := range n {
+		if strings.ToLower(v.(string)) == "tr" {
+			return true
+		}
+	}
+
+	return false
 }
