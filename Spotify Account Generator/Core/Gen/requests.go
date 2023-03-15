@@ -15,11 +15,8 @@ func (in *Instance) Request(method, url string, body io.Reader, headers map[stri
 		return nil, err
 	}
 
-	fmt.Println(req)
-
 	in.AddHeaders(common, headers, req)
 
-	fmt.Println(req.Header)
 	resp, err := in.Client.Do(req)
 
 	if err != nil {
@@ -53,14 +50,11 @@ func (in *Instance) CreateSession() error {
 		}
 	}
 	in.FlowId = strings.Split(strings.Split(string(bodyText), `"flowId":"`)[1], `"`)[0]
-	fmt.Println(resp.Cookies())
-	fmt.Println(in.Csrf)
 
 	return nil
 }
 
 func (in *Instance) Login(token string) error {
-	fmt.Println("username=psnnico26%40gmail.com&password=Julia9800&remember=true&recaptchaToken=" + token + "&flowId=" + in.FlowId + "")
 	resp, err := in.Request("POST", "https://accounts.spotify.com/login/password", strings.NewReader("username=psnnico26%40gmail.com&password=Julia9800&remember=true&recaptchaToken="+token+"&flowId="+in.FlowId+""), map[string]string{
 		"host":         "accounts.spotify.com",
 		"content-type": "application/x-www-form-urlencoded",

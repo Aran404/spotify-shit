@@ -266,11 +266,12 @@ func main() {
 	}
 	client := captcha.NewClient("a5e50491f14cbd1039dd69f812276de3")
 	cap := captcha.ReCaptcha{
-		SiteKey: "6LfCVLAUAAAAALFwwRnnCJ12DalriUGbj8FW_J39",
-		Url:     "https://accounts.spotify.com/en/login",
-		Version: "v3",
-		Action:  "accounts/login",
-		Score:   0.8,
+		SiteKey:   "6LfCVLAUAAAAALFwwRnnCJ12DalriUGbj8FW_J39",
+		Url:       "https://accounts.spotify.com/en/login",
+		Version:   "v3",
+		Action:    "accounts/login",
+		Score:     0.8,
+		userAgent: in.UserAgent,
 	}
 	code, err := client.Solve(cap.ToRequest())
 	if err != nil {

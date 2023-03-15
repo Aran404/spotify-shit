@@ -123,17 +123,13 @@ func NewTlsClient(proxy string, followRedirects bool, timeout int) (string, map[
 		},
 	}
 
-	// jar, err := cookiejar.New(nil)
-
-	// if err != nil {
-	// 	return "", map[string]interface{}{}, nil, fmt.Errorf("creating cookiejar: %v", err)
-	// }
+	jar := tls_client.NewCookieJar()
 
 	browser, details := MapRandom(ClientHeaders)
 
 	options := []tls_client.HttpClientOption{
 		tls_client.WithTimeout(timeout),
-		// tls_client.WithCookieJar(jar),
+		tls_client.WithCookieJar(jar),
 		tls_client.WithRandomTLSExtensionOrder(),
 		tls_client.WithClientProfile(details["ClientProfile"].(tls_client.ClientProfile)),
 		tls_client.WithInsecureSkipVerify(),
